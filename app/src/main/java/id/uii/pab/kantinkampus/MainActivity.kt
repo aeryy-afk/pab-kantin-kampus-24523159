@@ -32,6 +32,37 @@ fun KantinApp() {
 
     NavHost(navController = navController, startDestination = "list") {
         composable("list") {
+            // Memanggil loadMenus() satu kali saat layar daftar tampil
+            LaunchedEffect(Unit) {
+                viewModel.loadMenus()
+            }
+
+            // Menampilkan MenuListScreen dengan data dari ViewModel
+            MenuListScreen(
+                menus = viewModel.menus,
+                isLoading = viewModel.isLoading,
+                onMenuClick = { id ->
+                    navController.navigate("detail/$id")
+                },
+                onRefresh = {
+                    viewModel.loadMenus() // 👈 Panggil loadMenus() saat tombol ditekan
+                }
+            )
+        }
+
+        // Route untuk layar detail menu
+        composable("detail/{menuId}") { backStackEntry ->
+            val menuId = backStackEntry.arguments?.getString("menuId")?.toIntOrNull() ?: 0
+            val menu = viewModel.getMenuById(menuId)
+
+            MenuDetailScreen(
+                menu = menu,
+                onBack = {
+                    navController.popBackStack()
+                }
+            )
+        }
+    }
             // TODO T2: Panggil loadMenus() satu kali saat layar tampil:
             //  LaunchedEffect(Unit) { viewModel.loadMenus() }
 
@@ -49,5 +80,5 @@ fun KantinApp() {
         //        (di T2 ganti dengan viewModel.getMenuById(menuId))
         //      - onBack = { navController.popBackStack() }
         //  }
-    }
-}
+
+
